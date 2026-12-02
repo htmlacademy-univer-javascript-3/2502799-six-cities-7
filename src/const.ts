@@ -1,5 +1,3 @@
-export const OFFERS_COUNT = 67;
-
 export const RATING_STARS_TOTAL = 5;
 
 export const CITIES = [
@@ -10,6 +8,8 @@ export const CITIES = [
   'Hamburg',
   'Dusseldorf',
 ] as const;
+
+export const DEFAULT_CITY = 'Paris';
 
 export const AppRoute = {
   Main: '/',
