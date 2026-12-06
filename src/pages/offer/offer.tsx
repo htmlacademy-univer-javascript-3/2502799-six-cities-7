@@ -1,37 +1,85 @@
+import {MouseEvent, useEffect} from 'react';
 import {Link, useParams} from 'react-router-dom';
-import {AppRoute} from '../../const.ts';
-import {Reviews} from '../../types/review.ts';
-import {useAppSelector} from '../../hooks/index.ts';
-import {getOffers} from '../../store/selectors.ts';
+import {AppRoute, AuthorizationStatus} from '../../const.ts';
+import {useAppDispatch, useAppSelector} from '../../hooks/index.ts';
+import {
+  setCurrentOffer,
+  setNearbyOffers,
+  setOfferNotFoundStatus,
+  setReviews,
+} from '../../store/action.ts';
+import {fetchOfferDataAction, logoutAction} from '../../store/api-actions.ts';
+import {
+  getAuthorizationStatus,
+  getCurrentOffer,
+  getNearbyOffers,
+  getOfferDataLoadingStatus,
+  getOfferNotFoundStatus,
+  getOffers,
+  getReviews,
+  getUser,
+} from '../../store/selectors.ts';
 import ReviewForm from '../../components/review-form/review-form.tsx';
 import ReviewsList from '../../components/reviews-list/reviews-list.tsx';
 import OffersList from '../../components/offers-list/offers-list.tsx';
 import Map from '../../components/map/map.tsx';
+import Spinner from '../../components/spinner/spinner.tsx';
 import NotFound from '../not-found/not-found.tsx';
 import {getRatingWidth} from '../../utils.ts';
 
-type OfferProps = {
-  reviews?: Reviews;
-};
-
 const MAX_NEAR_PLACES_COUNT = 3;
+const MAX_OFFER_IMAGES_COUNT = 6;
+const MAX_REVIEWS_COUNT = 10;
 
-function Offer({reviews = []}: OfferProps): JSX.Element {
-  const offers = useAppSelector(getOffers);
+function Offer(): JSX.Element {
   const {id} = useParams<{id: string}>();
-  const currentOffer = offers.find((item) => item.id === id);
+  const dispatch = useAppDispatch();
 
-  if (!currentOffer) {
+  const allOffers = useAppSelector(getOffers);
+  const currentOffer = useAppSelector(getCurrentOffer);
+  const nearbyOffers = useAppSelector(getNearbyOffers);
+  const reviews = useAppSelector(getReviews);
+  const isOfferDataLoading = useAppSelector(getOfferDataLoadingStatus);
+  const isOfferNotFound = useAppSelector(getOfferNotFoundStatus);
+  const authorizationStatus = useAppSelector(getAuthorizationStatus);
+  const user = useAppSelector(getUser);
+
+  const isAuthorized = authorizationStatus === AuthorizationStatus.Auth;
+
+  useEffect(() => {
+    if (id) {
+      dispatch(fetchOfferDataAction(id));
+    }
+
+    return () => {
+      dispatch(setCurrentOffer(null));
+      dispatch(setNearbyOffers([]));
+      dispatch(setReviews([]));
+      dispatch(setOfferNotFoundStatus(false));
+    };
+  }, [id, dispatch]);
+
+  if (!id || isOfferNotFound) {
     return <NotFound />;
   }
 
+  if (isOfferDataLoading || !currentOffer) {
+    return <Spinner />;
+  }
+
   const ratingPercentage = getRatingWidth(currentOffer.rating);
-  const favoriteCount = offers.filter((offer) => offer.isFavorite).length;
-  const images = currentOffer.images ?? [currentOffer.previewImage];
+  const favoriteCount = allOffers.filter((offer) => offer.isFavorite).length;
+  const images = (currentOffer.images ?? [currentOffer.previewImage]).slice(0, MAX_OFFER_IMAGES_COUNT);
   const goods = currentOffer.goods ?? [];
-  const nearOffers = offers
-    .filter((item) => item.city.name === currentOffer.city.name && item.id !== currentOffer.id)
-    .slice(0, MAX_NEAR_PLACES_COUNT);
+  const nearOffers = nearbyOffers.slice(0, MAX_NEAR_PLACES_COUNT);
+  const sortedReviews = [...reviews]
+    .sort((firstReview, secondReview) => new Date(secondReview.date).getTime() - new Date(firstReview.date).getTime())
+    .slice(0, MAX_REVIEWS_COUNT);
+
+  const handleSignOutClick = (evt: MouseEvent<HTMLAnchorElement>) => {
+    evt.preventDefault();
+    dispatch(logoutAction());
+  };
 
   return (
     <div className="page">
@@ -45,18 +93,33 @@ function Offer({reviews = []}: OfferProps): JSX.Element {
             </div>
             <nav className="header__nav">
               <ul className="header__nav-list">
-                <li className="header__nav-item user">
-                  <Link className="header__nav-link header__nav-link--profile" to={AppRoute.Favorites}>
-                    <div className="header__avatar-wrapper user__avatar-wrapper"></div>
-                    <span className="header__user-name user__name">Oliver.conner@gmail.com</span>
-                    <span className="header__favorite-count">{favoriteCount}</span>
-                  </Link>
-                </li>
-                <li className="header__nav-item">
-                  <Link className="header__nav-link" to={AppRoute.Login}>
-                    <span className="header__signout">Sign out</span>
-                  </Link>
-                </li>
+                {isAuthorized ? (
+                  <>
+                    <li className="header__nav-item user">
+                      <Link className="header__nav-link header__nav-link--profile" to={AppRoute.Favorites}>
+                        <div className="header__avatar-wrapper user__avatar-wrapper"></div>
+                        <span className="header__user-name user__name">{user?.email}</span>
+                        <span className="header__favorite-count">{favoriteCount}</span>
+                      </Link>
+                    </li>
+                    <li className="header__nav-item">
+                      <Link
+                        className="header__nav-link"
+                        to={AppRoute.Main}
+                        onClick={handleSignOutClick}
+                      >
+                        <span className="header__signout">Sign out</span>
+                      </Link>
+                    </li>
+                  </>
+                ) : (
+                  <li className="header__nav-item user">
+                    <Link className="header__nav-link header__nav-link--profile" to={AppRoute.Login}>
+                      <div className="header__avatar-wrapper user__avatar-wrapper"></div>
+                      <span className="header__login">Sign in</span>
+                    </Link>
+                  </li>
+                )}
               </ul>
             </nav>
           </div>
@@ -157,13 +220,17 @@ function Offer({reviews = []}: OfferProps): JSX.Element {
                 </div>
               )}
               <section className="offer__reviews reviews">
-                <ReviewsList reviews={reviews} />
-                <ReviewForm />
+                <ReviewsList reviews={sortedReviews} />
+                {isAuthorized && <ReviewForm offerId={currentOffer.id} />}
               </section>
             </div>
           </div>
           <section className="offer__map map">
-            <Map city={currentOffer.city} offers={nearOffers} />
+            <Map
+              city={currentOffer.city}
+              offers={[...nearOffers, currentOffer]}
+              activeOfferId={currentOffer.id}
+            />
           </section>
         </section>
         <div className="container">
