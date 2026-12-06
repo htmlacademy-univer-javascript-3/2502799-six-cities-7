@@ -1,9 +1,9 @@
 import {useEffect, useMemo} from 'react';
-import {useParams} from 'react-router-dom';
-import {AuthorizationStatus} from '../../const.ts';
+import {useNavigate, useParams} from 'react-router-dom';
+import {AppRoute, AuthorizationStatus, FavoriteStatus} from '../../const.ts';
 import {useAppDispatch, useAppSelector} from '../../hooks/index.ts';
 import {resetOfferData} from '../../store/offer-data/offer-data.ts';
-import {fetchOfferDataAction} from '../../store/api-actions.ts';
+import {fetchOfferDataAction, toggleFavoriteStatusAction} from '../../store/api-actions.ts';
 import {
   getCurrentOffer,
   getLimitedNearbyOffers,
@@ -26,6 +26,7 @@ const MAX_OFFER_IMAGES_COUNT = 6;
 function Offer(): JSX.Element {
   const {id} = useParams<{id: string}>();
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
 
   const currentOffer = useAppSelector(getCurrentOffer);
   const nearOffers = useAppSelector(getLimitedNearbyOffers);
@@ -63,6 +64,20 @@ function Offer(): JSX.Element {
   const images = (currentOffer.images ?? [currentOffer.previewImage]).slice(0, MAX_OFFER_IMAGES_COUNT);
   const goods = currentOffer.goods ?? [];
 
+  const handleBookmarkClick = () => {
+    if (!isAuthorized) {
+      navigate(AppRoute.Login);
+      return;
+    }
+
+    dispatch(
+      toggleFavoriteStatusAction({
+        offerId: currentOffer.id,
+        status: currentOffer.isFavorite ? FavoriteStatus.Remove : FavoriteStatus.Add,
+      })
+    );
+  };
+
   return (
     <div className="page">
       <Header />
@@ -92,6 +107,7 @@ function Offer(): JSX.Element {
                     currentOffer.isFavorite ? 'offer__bookmark-button--active' : ''
                   }`}
                   type="button"
+                  onClick={handleBookmarkClick}
                 >
                   <svg className="offer__bookmark-icon" width="31" height="33">
                     <use xlinkHref="#icon-bookmark"></use>

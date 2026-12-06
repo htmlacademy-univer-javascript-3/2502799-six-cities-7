@@ -42,10 +42,17 @@ export const APIRoute = {
   Login: '/login',
   Logout: '/logout',
   Comments: '/comments',
+  Favorite: '/favorite',
 } as const;
 
 export const NameSpace = {
   Offers: 'OFFERS',
   Offer: 'OFFER',
+  Favorites: 'FAVORITES',
   User: 'USER',
+} as const;
+
+export const FavoriteStatus = {
+  Add: 1,
+  Remove: 0,
 } as const;

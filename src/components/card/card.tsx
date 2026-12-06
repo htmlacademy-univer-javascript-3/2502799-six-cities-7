@@ -1,5 +1,9 @@
 import {memo} from 'react';
-import {Link} from 'react-router-dom';
+import {Link, useNavigate} from 'react-router-dom';
+import {AppRoute, AuthorizationStatus, FavoriteStatus} from '../../const.ts';
+import {useAppDispatch, useAppSelector} from '../../hooks/index.ts';
+import {toggleFavoriteStatusAction} from '../../store/api-actions.ts';
+import {getAuthorizationStatus} from '../../store/user-process/selectors.ts';
 import {Offer} from '../../types/offer.ts';
 import {getRatingWidth} from '../../utils.ts';
 
@@ -19,6 +23,10 @@ const IMAGE_SIZES: Record<CardVariant, {width: number; height: number}> = {
 };
 
 function CardComponent({offer, variant = 'cities', onCardMouseEnter, onCardMouseLeave}: CardProps): JSX.Element {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const authorizationStatus = useAppSelector(getAuthorizationStatus);
+
   const {id, title, type, price, previewImage, isFavorite, isPremium, rating} = offer;
   const ratingWidthPercentage = getRatingWidth(rating);
   const offerUrl = `/offer/${id}`;
@@ -30,6 +38,20 @@ function CardComponent({offer, variant = 'cities', onCardMouseEnter, onCardMouse
 
   const handleMouseLeave = () => {
     onCardMouseLeave?.();
+  };
+
+  const handleBookmarkClick = () => {
+    if (authorizationStatus !== AuthorizationStatus.Auth) {
+      navigate(AppRoute.Login);
+      return;
+    }
+
+    dispatch(
+      toggleFavoriteStatusAction({
+        offerId: id,
+        status: isFavorite ? FavoriteStatus.Remove : FavoriteStatus.Add,
+      })
+    );
   };
 
   return (
@@ -65,6 +87,7 @@ function CardComponent({offer, variant = 'cities', onCardMouseEnter, onCardMouse
               isFavorite ? 'place-card__bookmark-button--active' : ''
             }`}
             type="button"
+            onClick={handleBookmarkClick}
           >
             <svg className="place-card__bookmark-icon" width="18" height="19">
               <use xlinkHref="#icon-bookmark"></use>

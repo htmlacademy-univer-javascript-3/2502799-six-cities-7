@@ -1,7 +1,11 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
 import {DEFAULT_CITY, NameSpace} from '../../const.ts';
 import {CityName, Offers} from '../../types/offer.ts';
-import {fetchOffersAction} from '../api-actions.ts';
+import {
+  fetchOffersAction,
+  logoutAction,
+  toggleFavoriteStatusAction,
+} from '../api-actions.ts';
 
 type OffersData = {
   city: CityName;
@@ -34,6 +38,18 @@ export const offersData = createSlice({
       })
       .addCase(fetchOffersAction.rejected, (state) => {
         state.isOffersDataLoading = false;
+      })
+      .addCase(toggleFavoriteStatusAction.fulfilled, (state, action) => {
+        const updatedOffer = action.payload;
+        const targetOffer = state.offers.find((offer) => offer.id === updatedOffer.id);
+        if (targetOffer) {
+          targetOffer.isFavorite = updatedOffer.isFavorite;
+        }
+      })
+      .addCase(logoutAction.fulfilled, (state) => {
+        state.offers.forEach((offer) => {
+          offer.isFavorite = false;
+        });
       });
   },
 });

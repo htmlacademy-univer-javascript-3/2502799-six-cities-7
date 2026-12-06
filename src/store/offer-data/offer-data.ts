@@ -2,7 +2,12 @@ import {createSlice} from '@reduxjs/toolkit';
 import {NameSpace} from '../../const.ts';
 import {Offer, Offers} from '../../types/offer.ts';
 import {Reviews} from '../../types/review.ts';
-import {fetchOfferDataAction, postReviewAction} from '../api-actions.ts';
+import {
+  fetchOfferDataAction,
+  logoutAction,
+  postReviewAction,
+  toggleFavoriteStatusAction,
+} from '../api-actions.ts';
 
 type OfferData = {
   currentOffer: Offer | null;
@@ -61,6 +66,27 @@ export const offerData = createSlice({
       })
       .addCase(postReviewAction.rejected, (state) => {
         state.isReviewPosting = false;
+      })
+      .addCase(toggleFavoriteStatusAction.fulfilled, (state, action) => {
+        const updatedOffer = action.payload;
+
+        if (state.currentOffer && state.currentOffer.id === updatedOffer.id) {
+          state.currentOffer.isFavorite = updatedOffer.isFavorite;
+        }
+
+        const targetNearbyOffer = state.nearbyOffers.find((offer) => offer.id === updatedOffer.id);
+        if (targetNearbyOffer) {
+          targetNearbyOffer.isFavorite = updatedOffer.isFavorite;
+        }
+      })
+      .addCase(logoutAction.fulfilled, (state) => {
+        if (state.currentOffer) {
+          state.currentOffer.isFavorite = false;
+        }
+
+        state.nearbyOffers.forEach((offer) => {
+          offer.isFavorite = false;
+        });
       });
   },
 });

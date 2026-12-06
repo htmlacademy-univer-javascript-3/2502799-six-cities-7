@@ -6,6 +6,7 @@ import {changeCity} from '../../store/offers-data/offers-data.ts';
 import {getCity, getOffersByCity} from '../../store/offers-data/selectors.ts';
 import {sortOffers} from '../../utils.ts';
 import Header from '../../components/header/header.tsx';
+import MainEmpty from '../../components/main-empty/main-empty.tsx';
 import CitiesList from '../../components/cities-list/cities-list.tsx';
 import SortingOptions from '../../components/sorting-options/sorting-options.tsx';
 import OffersList from '../../components/offers-list/offers-list.tsx';
@@ -53,17 +54,7 @@ function Main(): JSX.Element {
         />
         <div className="cities">
           {isEmpty ? (
-            <div className="cities__places-container cities__places-container--empty container">
-              <section className="cities__no-places">
-                <div className="cities__status-wrapper tabs__content">
-                  <b className="cities__status">No places to stay available</b>
-                  <p className="cities__status-description">
-                    We could not find any property available at the moment in {currentCity}
-                  </p>
-                </div>
-              </section>
-              <div className="cities__right-section"></div>
-            </div>
+            <MainEmpty currentCity={currentCity} />
           ) : (
             <div className="cities__places-container container">
               <section className="cities__places places">
