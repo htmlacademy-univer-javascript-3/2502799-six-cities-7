@@ -1,7 +1,8 @@
 import {Link, useParams} from 'react-router-dom';
 import {AppRoute} from '../../const.ts';
-import {Offers} from '../../types/offer.ts';
 import {Reviews} from '../../types/review.ts';
+import {useAppSelector} from '../../hooks/index.ts';
+import {getOffers} from '../../store/selectors.ts';
 import ReviewForm from '../../components/review-form/review-form.tsx';
 import ReviewsList from '../../components/reviews-list/reviews-list.tsx';
 import OffersList from '../../components/offers-list/offers-list.tsx';
@@ -10,13 +11,13 @@ import NotFound from '../not-found/not-found.tsx';
 import {getRatingWidth} from '../../utils.ts';
 
 type OfferProps = {
-  offers: Offers;
   reviews?: Reviews;
 };
 
 const MAX_NEAR_PLACES_COUNT = 3;
 
-function Offer({offers, reviews = []}: OfferProps): JSX.Element {
+function Offer({reviews = []}: OfferProps): JSX.Element {
+  const offers = useAppSelector(getOffers);
   const {id} = useParams<{id: string}>();
   const currentOffer = offers.find((item) => item.id === id);
 
@@ -27,7 +28,7 @@ function Offer({offers, reviews = []}: OfferProps): JSX.Element {
   const ratingPercentage = getRatingWidth(currentOffer.rating);
   const favoriteCount = offers.filter((offer) => offer.isFavorite).length;
   const nearOffers = offers
-    .filter((item) => item.id !== currentOffer.id)
+    .filter((item) => item.city.name === currentOffer.city.name && item.id !== currentOffer.id)
     .slice(0, MAX_NEAR_PLACES_COUNT);
 
   return (

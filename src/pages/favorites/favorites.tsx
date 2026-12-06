@@ -1,13 +1,11 @@
 import {Link} from 'react-router-dom';
-import {Offers} from '../../types/offer.ts';
 import {AppRoute} from '../../const.ts';
+import {useAppSelector} from '../../hooks/index.ts';
+import {getOffers} from '../../store/selectors.ts';
 import Card from '../../components/card/card.tsx';
 
-type FavoritesProps = {
-  offers: Offers;
-};
-
-function Favorites({offers}: FavoritesProps) {
+function Favorites(): JSX.Element {
+  const offers = useAppSelector(getOffers);
   const favoriteOffers = offers.filter((offer) => offer.isFavorite);
   const favoriteCities = Array.from(new Set(favoriteOffers.map((offer) => offer.city.name)));
 
