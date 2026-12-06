@@ -1,18 +1,11 @@
-import {MouseEvent, useMemo, useState} from 'react';
-import {Link} from 'react-router-dom';
-import {AppRoute, AuthorizationStatus, CITIES, SortType} from '../../const.ts';
+import {useCallback, useMemo, useState} from 'react';
+import {CITIES, SortType} from '../../const.ts';
 import {CityName, SortOption} from '../../types/offer.ts';
 import {useAppDispatch, useAppSelector} from '../../hooks/index.ts';
-import {changeCity} from '../../store/action.ts';
-import {logoutAction} from '../../store/api-actions.ts';
-import {
-  getAuthorizationStatus,
-  getCity,
-  getOffers,
-  getOffersByCity,
-  getUser,
-} from '../../store/selectors.ts';
+import {changeCity} from '../../store/offers-data/offers-data.ts';
+import {getCity, getOffersByCity} from '../../store/offers-data/selectors.ts';
 import {sortOffers} from '../../utils.ts';
+import Header from '../../components/header/header.tsx';
 import CitiesList from '../../components/cities-list/cities-list.tsx';
 import SortingOptions from '../../components/sorting-options/sorting-options.tsx';
 import OffersList from '../../components/offers-list/offers-list.tsx';
@@ -21,11 +14,7 @@ import Map from '../../components/map/map.tsx';
 function Main(): JSX.Element {
   const dispatch = useAppDispatch();
   const currentCity = useAppSelector(getCity);
-  const allOffers = useAppSelector(getOffers);
   const filteredOffers = useAppSelector(getOffersByCity);
-  const authorizationStatus = useAppSelector(getAuthorizationStatus);
-  const user = useAppSelector(getUser);
-  const isAuthorized = authorizationStatus === AuthorizationStatus.Auth;
 
   const [currentSort, setCurrentSort] = useState<SortOption>(SortType.Popular);
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
@@ -35,72 +24,25 @@ function Main(): JSX.Element {
     [filteredOffers, currentSort]
   );
 
-  const favoriteCount = allOffers.filter((offer) => offer.isFavorite).length;
   const isEmpty = filteredOffers.length === 0;
 
-  const handleCityChange = (city: CityName) => {
+  const handleCityChange = useCallback((city: CityName) => {
     dispatch(changeCity(city));
     setCurrentSort(SortType.Popular);
     setActiveOfferId(null);
-  };
+  }, [dispatch]);
 
-  const handleSortChange = (sortType: SortOption) => {
+  const handleSortChange = useCallback((sortType: SortOption) => {
     setCurrentSort(sortType);
-  };
+  }, []);
 
-  const handleCardHover = (offerId: string | null) => {
+  const handleCardHover = useCallback((offerId: string | null) => {
     setActiveOfferId(offerId);
-  };
-
-  const handleSignOutClick = (evt: MouseEvent<HTMLAnchorElement>) => {
-    evt.preventDefault();
-    dispatch(logoutAction());
-  };
+  }, []);
 
   return (
     <div className="page page--gray page--main">
-      <header className="header">
-        <div className="container">
-          <div className="header__wrapper">
-            <div className="header__left">
-              <Link className="header__logo-link header__logo-link--active" to={AppRoute.Main}>
-                <img className="header__logo" src="img/logo.svg" alt="6 cities logo" width="81" height="41"/>
-              </Link>
-            </div>
-            <nav className="header__nav">
-              <ul className="header__nav-list">
-                {isAuthorized ? (
-                  <>
-                    <li className="header__nav-item user">
-                      <Link className="header__nav-link header__nav-link--profile" to={AppRoute.Favorites}>
-                        <div className="header__avatar-wrapper user__avatar-wrapper"></div>
-                        <span className="header__user-name user__name">{user?.email}</span>
-                        <span className="header__favorite-count">{favoriteCount}</span>
-                      </Link>
-                    </li>
-                    <li className="header__nav-item">
-                      <Link
-                        className="header__nav-link"
-                        to={AppRoute.Main}
-                        onClick={handleSignOutClick}
-                      >
-                        <span className="header__signout">Sign out</span>
-                      </Link>
-                    </li>
-                  </>
-                ) : (
-                  <li className="header__nav-item user">
-                    <Link className="header__nav-link header__nav-link--profile" to={AppRoute.Login}>
-                      <div className="header__avatar-wrapper user__avatar-wrapper"></div>
-                      <span className="header__login">Sign in</span>
-                    </Link>
-                  </li>
-                )}
-              </ul>
-            </nav>
-          </div>
-        </div>
-      </header>
+      <Header isMainPage />
 
       <main className={`page__main page__main--index ${isEmpty ? 'page__main--index-empty' : ''}`}>
         <h1 className="visually-hidden">Cities</h1>

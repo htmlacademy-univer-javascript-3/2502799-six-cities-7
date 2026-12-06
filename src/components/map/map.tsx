@@ -1,4 +1,4 @@
-import {useRef, useEffect} from 'react';
+import {memo, useEffect, useRef} from 'react';
 import {Icon, Marker, layerGroup} from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import useMap from '../../hooks/use-map.ts';
@@ -25,7 +25,7 @@ const currentCustomIcon = new Icon({
   iconAnchor: [13.5, 39],
 });
 
-function Map({city, offers, activeOfferId}: MapProps): JSX.Element {
+function MapComponent({city, offers, activeOfferId}: MapProps): JSX.Element {
   const mapRef = useRef(null);
   const map = useMap(mapRef, city);
 
@@ -65,5 +65,7 @@ function Map({city, offers, activeOfferId}: MapProps): JSX.Element {
 
   return <div style={{height: '100%'}} ref={mapRef}></div>;
 }
+
+const Map = memo(MapComponent);
 
 export default Map;

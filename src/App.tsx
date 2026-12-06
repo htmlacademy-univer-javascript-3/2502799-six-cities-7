@@ -8,7 +8,8 @@ import {AppRoute, AuthorizationStatus} from './const.ts';
 import Login from './pages/login/login.tsx';
 import Offer from './pages/offer/offer.tsx';
 import {useAppSelector} from './hooks/index.ts';
-import {getAuthorizationStatus, getOffersDataLoadingStatus} from './store/selectors.ts';
+import {getOffersDataLoadingStatus} from './store/offers-data/selectors.ts';
+import {getAuthorizationStatus} from './store/user-process/selectors.ts';
 
 function App(): JSX.Element {
   const authorizationStatus = useAppSelector(getAuthorizationStatus);

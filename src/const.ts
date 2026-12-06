@@ -43,3 +43,9 @@ export const APIRoute = {
   Logout: '/logout',
   Comments: '/comments',
 } as const;
+
+export const NameSpace = {
+  Offers: 'OFFERS',
+  Offer: 'OFFER',
+  User: 'USER',
+} as const;

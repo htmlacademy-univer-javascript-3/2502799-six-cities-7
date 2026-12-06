@@ -1,3 +1,4 @@
+import {memo} from 'react';
 import {Link} from 'react-router-dom';
 import {AppRoute} from '../../const.ts';
 import {CityName} from '../../types/offer.ts';
@@ -8,7 +9,7 @@ type CitiesListProps = {
   onCityChange: (city: CityName) => void;
 };
 
-function CitiesList({cities, currentCity, onCityChange}: CitiesListProps): JSX.Element {
+function CitiesListComponent({cities, currentCity, onCityChange}: CitiesListProps): JSX.Element {
   const handleCityClick = (city: CityName) => () => {
     onCityChange(city);
   };
@@ -35,5 +36,7 @@ function CitiesList({cities, currentCity, onCityChange}: CitiesListProps): JSX.E
     </div>
   );
 }
+
+const CitiesList = memo(CitiesListComponent);
 
 export default CitiesList;

@@ -1,3 +1,4 @@
+import {memo} from 'react';
 import {Link} from 'react-router-dom';
 import {Offer} from '../../types/offer.ts';
 import {getRatingWidth} from '../../utils.ts';
@@ -17,8 +18,7 @@ const IMAGE_SIZES: Record<CardVariant, {width: number; height: number}> = {
   favorites: {width: 150, height: 110},
 };
 
-function Card({offer, variant = 'cities', onCardMouseEnter, onCardMouseLeave}: CardProps) {
-
+function CardComponent({offer, variant = 'cities', onCardMouseEnter, onCardMouseLeave}: CardProps): JSX.Element {
   const {id, title, type, price, previewImage, isFavorite, isPremium, rating} = offer;
   const ratingWidthPercentage = getRatingWidth(rating);
   const offerUrl = `/offer/${id}`;
@@ -88,5 +88,7 @@ function Card({offer, variant = 'cities', onCardMouseEnter, onCardMouseLeave}: C
     </article>
   );
 }
+
+const Card = memo(CardComponent);
 
 export default Card;

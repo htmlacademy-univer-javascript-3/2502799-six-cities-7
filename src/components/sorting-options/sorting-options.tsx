@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {memo, useCallback, useState} from 'react';
 import {SortType} from '../../const.ts';
 import {SortOption} from '../../types/offer.ts';
 
@@ -9,12 +9,12 @@ type SortingOptionsProps = {
 
 const SORT_OPTIONS: SortOption[] = Object.values(SortType);
 
-function SortingOptions({currentSort, onSortChange}: SortingOptionsProps): JSX.Element {
+function SortingOptionsComponent({currentSort, onSortChange}: SortingOptionsProps): JSX.Element {
   const [isOpened, setIsOpened] = useState(false);
 
-  const handleToggleClick = () => {
+  const handleToggleClick = useCallback(() => {
     setIsOpened((previousState) => !previousState);
-  };
+  }, []);
 
   const handleOptionClick = (option: SortOption) => () => {
     onSortChange(option);
@@ -55,5 +55,7 @@ function SortingOptions({currentSort, onSortChange}: SortingOptionsProps): JSX.E
     </form>
   );
 }
+
+const SortingOptions = memo(SortingOptionsComponent);
 
 export default SortingOptions;
