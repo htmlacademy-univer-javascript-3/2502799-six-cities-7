@@ -2,7 +2,7 @@ import {Navigate} from 'react-router-dom';
 import {JSX} from 'react';
 import {AppRoute, AuthorizationStatus} from '../const.ts';
 import {useAppSelector} from '../hooks/index.ts';
-import {getAuthorizationStatus} from '../store/selectors.ts';
+import {getAuthorizationStatus} from '../store/user-process/selectors.ts';
 
 type PrivateRouteProps = {
   children: JSX.Element;

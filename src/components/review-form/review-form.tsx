@@ -2,7 +2,7 @@ import {useState, ChangeEvent, FormEvent, Fragment} from 'react';
 import {ReviewLength} from '../../const.ts';
 import {useAppDispatch, useAppSelector} from '../../hooks/index.ts';
 import {postReviewAction} from '../../store/api-actions.ts';
-import {getReviewPostingStatus} from '../../store/selectors.ts';
+import {getReviewPostingStatus} from '../../store/offer-data/selectors.ts';
 
 type ReviewFormProps = {
   offerId: string;

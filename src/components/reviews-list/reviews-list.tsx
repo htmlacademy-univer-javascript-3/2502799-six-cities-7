@@ -1,3 +1,4 @@
+import {memo} from 'react';
 import Review from '../review/review.tsx';
 import {Reviews} from '../../types/review.ts';
 
@@ -5,7 +6,7 @@ type ReviewsListProps = {
   reviews: Reviews;
 };
 
-function ReviewsList({reviews}: ReviewsListProps): JSX.Element {
+function ReviewsListComponent({reviews}: ReviewsListProps): JSX.Element {
   return (
     <>
       <h2 className="reviews__title">
@@ -19,5 +20,7 @@ function ReviewsList({reviews}: ReviewsListProps): JSX.Element {
     </>
   );
 }
+
+const ReviewsList = memo(ReviewsListComponent);
 
 export default ReviewsList;

@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {memo, useCallback} from 'react';
 import Card from '../card/card.tsx';
 import {Offers} from '../../types/offer.ts';
 
@@ -15,18 +15,14 @@ const LIST_CLASS_NAMES: Record<OffersListVariant, string> = {
   'near-places': 'near-places__list places__list',
 };
 
-function OffersList({offers, variant = 'cities', onCardHover}: OffersListProps): JSX.Element {
-  const [, setActiveCardId] = useState<string | null>(null);
-
-  const handleCardMouseEnter = (id: string) => {
-    setActiveCardId(id);
+function OffersListComponent({offers, variant = 'cities', onCardHover}: OffersListProps): JSX.Element {
+  const handleCardMouseEnter = useCallback((id: string) => {
     onCardHover?.(id);
-  };
+  }, [onCardHover]);
 
-  const handleCardMouseLeave = () => {
-    setActiveCardId(null);
+  const handleCardMouseLeave = useCallback(() => {
     onCardHover?.(null);
-  };
+  }, [onCardHover]);
 
   return (
     <div className={LIST_CLASS_NAMES[variant]}>
@@ -42,5 +38,7 @@ function OffersList({offers, variant = 'cities', onCardHover}: OffersListProps):
     </div>
   );
 }
+
+const OffersList = memo(OffersListComponent);
 
 export default OffersList;

@@ -1,3 +1,4 @@
+import {memo} from 'react';
 import {Review as ReviewType} from '../../types/review.ts';
 import {getRatingWidth, formatReviewDate, formatDateTime} from '../../utils.ts';
 
@@ -5,7 +6,7 @@ type ReviewProps = {
   review: ReviewType;
 };
 
-function Review({review}: ReviewProps): JSX.Element {
+function ReviewComponent({review}: ReviewProps): JSX.Element {
   const {user, rating, comment, date} = review;
   const ratingWidthPercentage = getRatingWidth(rating);
   const formattedDate = formatReviewDate(date);
@@ -40,5 +41,7 @@ function Review({review}: ReviewProps): JSX.Element {
     </li>
   );
 }
+
+const Review = memo(ReviewComponent);
 
 export default Review;

@@ -3,7 +3,8 @@ import {Link, Navigate} from 'react-router-dom';
 import {AppRoute, AuthorizationStatus} from '../../const.ts';
 import {useAppDispatch, useAppSelector} from '../../hooks/index.ts';
 import {loginAction} from '../../store/api-actions.ts';
-import {getAuthorizationStatus} from '../../store/selectors.ts';
+import {getAuthorizationStatus} from '../../store/user-process/selectors.ts';
+import Header from '../../components/header/header.tsx';
 
 function Login(): JSX.Element {
   const dispatch = useAppDispatch();
@@ -34,17 +35,7 @@ function Login(): JSX.Element {
 
   return (
     <div className="page page--gray page--login">
-      <header className="header">
-        <div className="container">
-          <div className="header__wrapper">
-            <div className="header__left">
-              <Link className="header__logo-link" to={AppRoute.Main}>
-                <img className="header__logo" src="img/logo.svg" alt="6 cities logo" width="81" height="41"/>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
+      <Header showNav={false} />
 
       <main className="page__main page__main--login">
         <div className="page__login-container container">
