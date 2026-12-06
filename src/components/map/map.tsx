@@ -7,9 +7,11 @@ import {City, Offers} from '../../types/offer.ts';
 type MapProps = {
   city: City;
   offers: Offers;
+  activeOfferId?: string | null;
 };
 
 const URL_MARKER_DEFAULT = 'img/pin.svg';
+const URL_MARKER_CURRENT = 'img/pin-active.svg';
 
 const defaultCustomIcon = new Icon({
   iconUrl: URL_MARKER_DEFAULT,
@@ -17,7 +19,13 @@ const defaultCustomIcon = new Icon({
   iconAnchor: [13.5, 39],
 });
 
-function Map({city, offers}: MapProps): JSX.Element {
+const currentCustomIcon = new Icon({
+  iconUrl: URL_MARKER_CURRENT,
+  iconSize: [27, 39],
+  iconAnchor: [13.5, 39],
+});
+
+function Map({city, offers, activeOfferId}: MapProps): JSX.Element {
   const mapRef = useRef(null);
   const map = useMap(mapRef, city);
 
@@ -27,7 +35,11 @@ function Map({city, offers}: MapProps): JSX.Element {
         [city.location.latitude, city.location.longitude],
         city.location.zoom
       );
+    }
+  }, [map, city]);
 
+  useEffect(() => {
+    if (map) {
       const markerLayer = layerGroup().addTo(map);
 
       offers.forEach((offer) => {
@@ -36,14 +48,20 @@ function Map({city, offers}: MapProps): JSX.Element {
           lng: offer.location.longitude,
         });
 
-        marker.setIcon(defaultCustomIcon).addTo(markerLayer);
+        marker
+          .setIcon(
+            activeOfferId !== undefined && offer.id === activeOfferId
+              ? currentCustomIcon
+              : defaultCustomIcon
+          )
+          .addTo(markerLayer);
       });
 
       return () => {
         map.removeLayer(markerLayer);
       };
     }
-  }, [map, offers, city]);
+  }, [map, offers, activeOfferId]);
 
   return <div style={{height: '100%'}} ref={mapRef}></div>;
 }

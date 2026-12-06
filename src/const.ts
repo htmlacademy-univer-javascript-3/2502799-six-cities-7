@@ -29,3 +29,10 @@ export const ReviewLength = {
   Min: 50,
   Max: 300,
 } as const;
+
+export const SortType = {
+  Popular: 'Popular',
+  PriceLowToHigh: 'Price: low to high',
+  PriceHighToLow: 'Price: high to low',
+  TopRatedFirst: 'Top rated first',
+} as const;

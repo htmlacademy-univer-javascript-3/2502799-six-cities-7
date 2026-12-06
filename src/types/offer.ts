@@ -1,6 +1,8 @@
-import {CITIES} from '../const.ts';
+import {CITIES, SortType} from '../const.ts';
 
 export type CityName = typeof CITIES[number];
+
+export type SortOption = typeof SortType[keyof typeof SortType];
 
 export type Location = {
   latitude: number;
