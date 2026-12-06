@@ -32,12 +32,12 @@ export type Offer = {
   isFavorite: boolean;
   isPremium: boolean;
   rating: number;
-  description: string;
-  bedrooms: number;
-  goods: string[];
-  host: Host;
-  images: string[];
-  maxAdults: number;
+  description?: string;
+  bedrooms?: number;
+  goods?: string[];
+  host?: Host;
+  images?: string[];
+  maxAdults?: number;
 };
 
 export type Offers = Offer[];

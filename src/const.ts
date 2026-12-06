@@ -36,3 +36,7 @@ export const SortType = {
   PriceHighToLow: 'Price: high to low',
   TopRatedFirst: 'Top rated first',
 } as const;
+
+export const APIRoute = {
+  Offers: '/offers',
+} as const;
