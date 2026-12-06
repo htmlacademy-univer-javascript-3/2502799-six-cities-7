@@ -14,13 +14,3 @@ export const getOffersByCity = createSelector(
   [getOffers, getCity],
   (offers, city) => offers.filter((offer) => offer.city.name === city)
 );
-
-export const getFavoriteOffers = createSelector(
-  [getOffers],
-  (offers) => offers.filter((offer) => offer.isFavorite)
-);
-
-export const getFavoriteOffersCount = createSelector(
-  [getFavoriteOffers],
-  (favoriteOffers) => favoriteOffers.length
-);

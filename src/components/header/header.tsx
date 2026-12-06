@@ -3,7 +3,7 @@ import {Link} from 'react-router-dom';
 import {AppRoute, AuthorizationStatus} from '../../const.ts';
 import {useAppDispatch, useAppSelector} from '../../hooks/index.ts';
 import {logoutAction} from '../../store/api-actions.ts';
-import {getFavoriteOffersCount} from '../../store/offers-data/selectors.ts';
+import {getFavoriteOffersCount} from '../../store/favorites-data/selectors.ts';
 import {getAuthorizationStatus, getUser} from '../../store/user-process/selectors.ts';
 
 type HeaderProps = {
