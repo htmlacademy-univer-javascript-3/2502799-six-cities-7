@@ -1,4 +1,5 @@
-import {RATING_STARS_TOTAL} from './const.ts';
+import {RATING_STARS_TOTAL, SortType} from './const.ts';
+import {Offers, SortOption} from './types/offer.ts';
 
 export function getRatingWidth(rating: number): string {
   return `${(Math.round(rating) / RATING_STARS_TOTAL) * 100}%`;
@@ -11,4 +12,18 @@ export function formatReviewDate(dateString: string): string {
 
 export function formatDateTime(dateString: string): string {
   return dateString.slice(0, 10);
+}
+
+export function sortOffers(offers: Offers, sortType: SortOption): Offers {
+  switch (sortType) {
+    case SortType.PriceLowToHigh:
+      return [...offers].sort((firstOffer, secondOffer) => firstOffer.price - secondOffer.price);
+    case SortType.PriceHighToLow:
+      return [...offers].sort((firstOffer, secondOffer) => secondOffer.price - firstOffer.price);
+    case SortType.TopRatedFirst:
+      return [...offers].sort((firstOffer, secondOffer) => secondOffer.rating - firstOffer.rating);
+    case SortType.Popular:
+    default:
+      return offers;
+  }
 }
