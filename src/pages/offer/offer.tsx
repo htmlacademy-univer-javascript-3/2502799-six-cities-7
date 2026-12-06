@@ -27,6 +27,8 @@ function Offer({reviews = []}: OfferProps): JSX.Element {
 
   const ratingPercentage = getRatingWidth(currentOffer.rating);
   const favoriteCount = offers.filter((offer) => offer.isFavorite).length;
+  const images = currentOffer.images ?? [currentOffer.previewImage];
+  const goods = currentOffer.goods ?? [];
   const nearOffers = offers
     .filter((item) => item.city.name === currentOffer.city.name && item.id !== currentOffer.id)
     .slice(0, MAX_NEAR_PLACES_COUNT);
@@ -65,7 +67,7 @@ function Offer({reviews = []}: OfferProps): JSX.Element {
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              {currentOffer.images.map((imageSrc) => (
+              {images.map((imageSrc) => (
                 <div key={imageSrc} className="offer__image-wrapper">
                   <img className="offer__image" src={imageSrc} alt={currentOffer.title}/>
                 </div>
@@ -104,46 +106,56 @@ function Offer({reviews = []}: OfferProps): JSX.Element {
               </div>
               <ul className="offer__features">
                 <li className="offer__feature offer__feature--entire">{currentOffer.type}</li>
-                <li className="offer__feature offer__feature--bedrooms">{currentOffer.bedrooms} Bedrooms</li>
-                <li className="offer__feature offer__feature--adults">Max {currentOffer.maxAdults} adults</li>
+                {currentOffer.bedrooms !== undefined && (
+                  <li className="offer__feature offer__feature--bedrooms">{currentOffer.bedrooms} Bedrooms</li>
+                )}
+                {currentOffer.maxAdults !== undefined && (
+                  <li className="offer__feature offer__feature--adults">Max {currentOffer.maxAdults} adults</li>
+                )}
               </ul>
               <div className="offer__price">
                 <b className="offer__price-value">&euro;{currentOffer.price}</b>
                 <span className="offer__price-text">&nbsp;night</span>
               </div>
-              <div className="offer__inside">
-                <h2 className="offer__inside-title">What&apos;s inside</h2>
-                <ul className="offer__inside-list">
-                  {currentOffer.goods.map((good) => (
-                    <li key={good} className="offer__inside-item">{good}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="offer__host">
-                <h2 className="offer__host-title">Meet the host</h2>
-                <div className="offer__host-user user">
-                  <div
-                    className={`offer__avatar-wrapper user__avatar-wrapper ${
-                      currentOffer.host.isPro ? 'offer__avatar-wrapper--pro' : ''
-                    }`}
-                  >
-                    <img
-                      className="offer__avatar user__avatar"
-                      src={currentOffer.host.avatarUrl}
-                      width="74"
-                      height="74"
-                      alt={currentOffer.host.name}
-                    />
+              {goods.length > 0 && (
+                <div className="offer__inside">
+                  <h2 className="offer__inside-title">What&apos;s inside</h2>
+                  <ul className="offer__inside-list">
+                    {goods.map((good) => (
+                      <li key={good} className="offer__inside-item">{good}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {currentOffer.host && (
+                <div className="offer__host">
+                  <h2 className="offer__host-title">Meet the host</h2>
+                  <div className="offer__host-user user">
+                    <div
+                      className={`offer__avatar-wrapper user__avatar-wrapper ${
+                        currentOffer.host.isPro ? 'offer__avatar-wrapper--pro' : ''
+                      }`}
+                    >
+                      <img
+                        className="offer__avatar user__avatar"
+                        src={currentOffer.host.avatarUrl}
+                        width="74"
+                        height="74"
+                        alt={currentOffer.host.name}
+                      />
+                    </div>
+                    <span className="offer__user-name">{currentOffer.host.name}</span>
+                    {currentOffer.host.isPro && (
+                      <span className="offer__user-status">Pro</span>
+                    )}
                   </div>
-                  <span className="offer__user-name">{currentOffer.host.name}</span>
-                  {currentOffer.host.isPro && (
-                    <span className="offer__user-status">Pro</span>
+                  {currentOffer.description && (
+                    <div className="offer__description">
+                      <p className="offer__text">{currentOffer.description}</p>
+                    </div>
                   )}
                 </div>
-                <div className="offer__description">
-                  <p className="offer__text">{currentOffer.description}</p>
-                </div>
-              </div>
+              )}
               <section className="offer__reviews reviews">
                 <ReviewsList reviews={reviews} />
                 <ReviewForm />

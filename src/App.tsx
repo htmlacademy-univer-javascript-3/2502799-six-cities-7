@@ -3,16 +3,20 @@ import Main from './pages/main/main.tsx';
 import Favorites from './pages/favorites/favorites.tsx';
 import NotFound from './pages/not-found/not-found.tsx';
 import PrivateRoute from './components/private-route.tsx';
+import Spinner from './components/spinner/spinner.tsx';
 import {AppRoute, AuthorizationStatus} from './const.ts';
 import Login from './pages/login/login.tsx';
-import {Reviews} from './types/review.ts';
 import Offer from './pages/offer/offer.tsx';
+import {useAppSelector} from './hooks/index.ts';
+import {getOffersDataLoadingStatus} from './store/selectors.ts';
 
-type AppProps = {
-  reviews?: Reviews;
-};
+function App(): JSX.Element {
+  const isOffersDataLoading = useAppSelector(getOffersDataLoadingStatus);
 
-function App({reviews}: AppProps): JSX.Element {
+  if (isOffersDataLoading) {
+    return <Spinner />;
+  }
+
   return (
     <BrowserRouter>
       <Routes>
@@ -30,7 +34,7 @@ function App({reviews}: AppProps): JSX.Element {
         />
         <Route
           path={AppRoute.Offer}
-          element={<Offer reviews={reviews} />}
+          element={<Offer />}
         />
         <Route
           path={AppRoute.Login}
