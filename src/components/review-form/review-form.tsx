@@ -1,5 +1,12 @@
 import {useState, ChangeEvent, FormEvent, Fragment} from 'react';
 import {ReviewLength} from '../../const.ts';
+import {useAppDispatch, useAppSelector} from '../../hooks/index.ts';
+import {postReviewAction} from '../../store/api-actions.ts';
+import {getReviewPostingStatus} from '../../store/selectors.ts';
+
+type ReviewFormProps = {
+  offerId: string;
+};
 
 type ReviewFormData = {
   rating: number;
@@ -16,13 +23,17 @@ const RATING_TITLES: Record<number, string> = {
 
 const RATING_VALUES = [5, 4, 3, 2, 1] as const;
 
-function ReviewForm() {
+function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
+  const dispatch = useAppDispatch();
+  const isReviewPosting = useAppSelector(getReviewPostingStatus);
+
   const [formData, setFormData] = useState<ReviewFormData>({
     rating: 0,
     review: '',
   });
 
   const isSubmitDisabled =
+    isReviewPosting ||
     formData.rating === 0 ||
     formData.review.length < ReviewLength.Min ||
     formData.review.length > ReviewLength.Max;
@@ -43,6 +54,23 @@ function ReviewForm() {
 
   const handleFormSubmit = (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
+
+    if (isSubmitDisabled) {
+      return;
+    }
+
+    dispatch(
+      postReviewAction({
+        offerId,
+        comment: formData.review,
+        rating: formData.rating,
+      })
+    )
+      .unwrap()
+      .then(() => {
+        setFormData({rating: 0, review: ''});
+      })
+      .catch(() => undefined);
   };
 
   return (
@@ -68,6 +96,7 @@ function ReviewForm() {
                 id={starId}
                 type="radio"
                 checked={formData.rating === score}
+                disabled={isReviewPosting}
                 onChange={handleRatingChange}
               />
               <label
@@ -91,6 +120,7 @@ function ReviewForm() {
         placeholder="Tell how was your stay, what you like and what can be improved"
         value={formData.review}
         maxLength={ReviewLength.Max}
+        disabled={isReviewPosting}
         onChange={handleReviewChange}
       />
       <div className="reviews__button-wrapper">
