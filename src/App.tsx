@@ -8,12 +8,13 @@ import {AppRoute, AuthorizationStatus} from './const.ts';
 import Login from './pages/login/login.tsx';
 import Offer from './pages/offer/offer.tsx';
 import {useAppSelector} from './hooks/index.ts';
-import {getOffersDataLoadingStatus} from './store/selectors.ts';
+import {getAuthorizationStatus, getOffersDataLoadingStatus} from './store/selectors.ts';
 
 function App(): JSX.Element {
+  const authorizationStatus = useAppSelector(getAuthorizationStatus);
   const isOffersDataLoading = useAppSelector(getOffersDataLoadingStatus);
 
-  if (isOffersDataLoading) {
+  if (authorizationStatus === AuthorizationStatus.Unknown || isOffersDataLoading) {
     return <Spinner />;
   }
 
@@ -27,7 +28,7 @@ function App(): JSX.Element {
         <Route
           path={AppRoute.Favorites}
           element={
-            <PrivateRoute authorizationStatus={AuthorizationStatus.Auth}>
+            <PrivateRoute>
               <Favorites />
             </PrivateRoute>
           }
