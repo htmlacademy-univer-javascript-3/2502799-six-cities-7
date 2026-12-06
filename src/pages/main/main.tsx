@@ -1,10 +1,17 @@
-import {useMemo, useState} from 'react';
+import {MouseEvent, useMemo, useState} from 'react';
 import {Link} from 'react-router-dom';
-import {AppRoute, CITIES, SortType} from '../../const.ts';
+import {AppRoute, AuthorizationStatus, CITIES, SortType} from '../../const.ts';
 import {CityName, SortOption} from '../../types/offer.ts';
 import {useAppDispatch, useAppSelector} from '../../hooks/index.ts';
 import {changeCity} from '../../store/action.ts';
-import {getCity, getOffers, getOffersByCity} from '../../store/selectors.ts';
+import {logoutAction} from '../../store/api-actions.ts';
+import {
+  getAuthorizationStatus,
+  getCity,
+  getOffers,
+  getOffersByCity,
+  getUser,
+} from '../../store/selectors.ts';
 import {sortOffers} from '../../utils.ts';
 import CitiesList from '../../components/cities-list/cities-list.tsx';
 import SortingOptions from '../../components/sorting-options/sorting-options.tsx';
@@ -16,6 +23,9 @@ function Main(): JSX.Element {
   const currentCity = useAppSelector(getCity);
   const allOffers = useAppSelector(getOffers);
   const filteredOffers = useAppSelector(getOffersByCity);
+  const authorizationStatus = useAppSelector(getAuthorizationStatus);
+  const user = useAppSelector(getUser);
+  const isAuthorized = authorizationStatus === AuthorizationStatus.Auth;
 
   const [currentSort, setCurrentSort] = useState<SortOption>(SortType.Popular);
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
@@ -42,6 +52,11 @@ function Main(): JSX.Element {
     setActiveOfferId(offerId);
   };
 
+  const handleSignOutClick = (evt: MouseEvent<HTMLAnchorElement>) => {
+    evt.preventDefault();
+    dispatch(logoutAction());
+  };
+
   return (
     <div className="page page--gray page--main">
       <header className="header">
@@ -54,18 +69,33 @@ function Main(): JSX.Element {
             </div>
             <nav className="header__nav">
               <ul className="header__nav-list">
-                <li className="header__nav-item user">
-                  <Link className="header__nav-link header__nav-link--profile" to={AppRoute.Favorites}>
-                    <div className="header__avatar-wrapper user__avatar-wrapper"></div>
-                    <span className="header__user-name user__name">Oliver.conner@gmail.com</span>
-                    <span className="header__favorite-count">{favoriteCount}</span>
-                  </Link>
-                </li>
-                <li className="header__nav-item">
-                  <Link className="header__nav-link" to={AppRoute.Login}>
-                    <span className="header__signout">Sign out</span>
-                  </Link>
-                </li>
+                {isAuthorized ? (
+                  <>
+                    <li className="header__nav-item user">
+                      <Link className="header__nav-link header__nav-link--profile" to={AppRoute.Favorites}>
+                        <div className="header__avatar-wrapper user__avatar-wrapper"></div>
+                        <span className="header__user-name user__name">{user?.email}</span>
+                        <span className="header__favorite-count">{favoriteCount}</span>
+                      </Link>
+                    </li>
+                    <li className="header__nav-item">
+                      <Link
+                        className="header__nav-link"
+                        to={AppRoute.Main}
+                        onClick={handleSignOutClick}
+                      >
+                        <span className="header__signout">Sign out</span>
+                      </Link>
+                    </li>
+                  </>
+                ) : (
+                  <li className="header__nav-item user">
+                    <Link className="header__nav-link header__nav-link--profile" to={AppRoute.Login}>
+                      <div className="header__avatar-wrapper user__avatar-wrapper"></div>
+                      <span className="header__login">Sign in</span>
+                    </Link>
+                  </li>
+                )}
               </ul>
             </nav>
           </div>
