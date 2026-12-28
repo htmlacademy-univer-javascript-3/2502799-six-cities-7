@@ -72,6 +72,7 @@ function CardComponent({offer, variant = 'cities', onCardMouseEnter, onCardMouse
             src={previewImage}
             width={imageSize.width}
             height={imageSize.height}
+            style={{height: imageSize.height, objectFit: 'cover'}}
             alt={title}
           />
         </Link>

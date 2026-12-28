@@ -93,7 +93,7 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
       </label>
       <div className="reviews__rating-form form__rating">
         {RATING_VALUES.map((score) => {
-          const starId = `${score}-star${score === 1 ? '' : 's'}`;
+          const starId = `${score}-stars`;
 
           return (
             <Fragment key={score}>

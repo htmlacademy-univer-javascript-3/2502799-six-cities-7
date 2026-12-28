@@ -2,7 +2,7 @@ import axios, {AxiosInstance, InternalAxiosRequestConfig} from 'axios';
 import {getToken} from './token.ts';
 
 const ApiConfig = {
-  BaseUrl: 'https://14.design.htmlacademy.pro/six-cities',
+  BaseUrl: 'https://16.design.htmlacademy.pro/six-cities',
   Timeout: 5000,
 } as const;
 

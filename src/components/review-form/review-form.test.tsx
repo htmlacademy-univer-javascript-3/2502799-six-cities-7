@@ -47,6 +47,22 @@ describe('Component: ReviewForm', () => {
     expect(submitButton).toBeEnabled();
   });
 
+  it('should select the one-star input when its label is clicked', async () => {
+    const store = mockStoreCreator(makeFakeStore());
+
+    render(
+      <Provider store={store}>
+        <ReviewForm offerId="offer-1" />
+      </Provider>
+    );
+
+    await userEvent.click(screen.getByTitle('terribly'));
+
+    const selectedRating = screen.getByRole('radio', {checked: true});
+    expect(selectedRating).toHaveAttribute('id', '1-stars');
+    expect(selectedRating).toHaveAttribute('value', '1');
+  });
+
   it('should dispatch postReviewAction and reset form after successful submit', async () => {
     const fakeReview = makeFakeReview();
     mockAxiosAdapter.onPost(`${APIRoute.Comments}/offer-1`).reply(201, fakeReview);

@@ -156,6 +156,14 @@ describe('Async actions', () => {
   });
 
   describe('fetchFavoriteOffersAction', () => {
+    it('should reject an empty response body instead of storing it as a list', async () => {
+      mockAxiosAdapter.onGet(APIRoute.Favorite).reply(200, '');
+
+      const result = await store.dispatch(fetchFavoriteOffersAction());
+
+      expect(result.type).toBe(fetchFavoriteOffersAction.rejected.type);
+    });
+
     it('should dispatch pending and fulfilled when server responds 200', async () => {
       const mockFavorites = [makeFakeOffer({isFavorite: true})];
       mockAxiosAdapter.onGet(APIRoute.Favorite).reply(200, mockFavorites);

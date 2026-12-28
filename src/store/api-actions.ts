@@ -66,6 +66,10 @@ export const fetchFavoriteOffersAction = createAsyncThunk<Offers, undefined, {
   'favorites/fetchFavorites',
   async (_arg, {extra: api}) => {
     const {data} = await api.get<Offers>(APIRoute.Favorite);
+    if (!Array.isArray(data)) {
+      throw new Error('Expected a list of favorite offers.');
+    }
+
     return data;
   },
 );
