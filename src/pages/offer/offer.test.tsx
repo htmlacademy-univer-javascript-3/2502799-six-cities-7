@@ -45,9 +45,14 @@ describe('Page: Offer', () => {
 
   beforeEach(() => {
     mockAxiosAdapter.reset();
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     mockAxiosAdapter.onGet(`${APIRoute.Offers}/offer-1`).reply(200, mockOffer);
     mockAxiosAdapter.onGet(`${APIRoute.Offers}/offer-1/nearby`).reply(200, [mockNearbyOffer]);
     mockAxiosAdapter.onGet(`${APIRoute.Comments}/offer-1`).reply(200, [mockReview]);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   const renderOfferPage = (state: State) => {

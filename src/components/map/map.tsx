@@ -10,19 +10,28 @@ type MapProps = {
   activeOfferId?: string | null;
 };
 
-const URL_MARKER_DEFAULT = 'img/pin.svg';
-const URL_MARKER_CURRENT = 'img/pin-active.svg';
+const MarkerIconUrl = {
+  Default: 'img/pin.svg',
+  Current: 'img/pin-active.svg',
+} as const;
+
+const MarkerIconSize = {
+  Width: 27,
+  Height: 39,
+  AnchorX: 13.5,
+  AnchorY: 39,
+} as const;
 
 const defaultCustomIcon = new Icon({
-  iconUrl: URL_MARKER_DEFAULT,
-  iconSize: [27, 39],
-  iconAnchor: [13.5, 39],
+  iconUrl: MarkerIconUrl.Default,
+  iconSize: [MarkerIconSize.Width, MarkerIconSize.Height],
+  iconAnchor: [MarkerIconSize.AnchorX, MarkerIconSize.AnchorY],
 });
 
 const currentCustomIcon = new Icon({
-  iconUrl: URL_MARKER_CURRENT,
-  iconSize: [27, 39],
-  iconAnchor: [13.5, 39],
+  iconUrl: MarkerIconUrl.Current,
+  iconSize: [MarkerIconSize.Width, MarkerIconSize.Height],
+  iconAnchor: [MarkerIconSize.AnchorX, MarkerIconSize.AnchorY],
 });
 
 function MapComponent({city, offers, activeOfferId}: MapProps): JSX.Element {

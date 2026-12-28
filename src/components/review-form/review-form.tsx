@@ -127,7 +127,6 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
         name="review"
         placeholder="Tell how was your stay, what you like and what can be improved"
         value={formData.review}
-        maxLength={ReviewLength.Max}
         disabled={isReviewPosting}
         onChange={handleReviewChange}
       />

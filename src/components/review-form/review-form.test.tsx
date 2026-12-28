@@ -86,6 +86,23 @@ describe('Component: ReviewForm', () => {
     expect(textarea).toHaveValue(VALID_REVIEW_TEXT);
   });
 
+  it('should disable submit button when review text exceeds 300 characters', async () => {
+    const store = mockStoreCreator(makeFakeStore());
+    const longReviewText = 'a'.repeat(301);
+
+    render(
+      <Provider store={store}>
+        <ReviewForm offerId="offer-1" />
+      </Provider>
+    );
+
+    await userEvent.click(screen.getByTitle('perfect'));
+    await userEvent.type(screen.getByRole('textbox'), longReviewText);
+
+    expect(screen.getByRole('textbox')).toHaveValue(longReviewText);
+    expect(screen.getByRole('button', {name: 'Submit'})).toBeDisabled();
+  });
+
   it('should disable form controls while review is posting', () => {
     const store = mockStoreCreator(
       makeFakeStore({

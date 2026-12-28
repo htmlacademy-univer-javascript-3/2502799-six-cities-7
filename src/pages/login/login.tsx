@@ -9,8 +9,11 @@ import {getRandomCity} from '../../utils.ts';
 import Header from '../../components/header/header.tsx';
 
 const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).+$/;
-const INVALID_PASSWORD_MESSAGE = 'Password must contain at least one letter and one digit.';
-const LOGIN_ERROR_MESSAGE = 'Failed to sign in. Please check your email and password.';
+
+const LoginErrorMessage = {
+  InvalidPassword: 'Password must contain at least one letter and one digit.',
+  SubmitFailed: 'Failed to sign in. Please check your email and password.',
+} as const;
 
 function Login(): JSX.Element {
   const dispatch = useAppDispatch();
@@ -40,7 +43,7 @@ function Login(): JSX.Element {
     evt.preventDefault();
 
     if (email.trim() === '' || password.trim() === '' || !PASSWORD_REGEX.test(password)) {
-      setErrorMessage(INVALID_PASSWORD_MESSAGE);
+      setErrorMessage(LoginErrorMessage.InvalidPassword);
       return;
     }
 
@@ -48,7 +51,7 @@ function Login(): JSX.Element {
     dispatch(loginAction({email, password}))
       .unwrap()
       .catch(() => {
-        setErrorMessage(LOGIN_ERROR_MESSAGE);
+        setErrorMessage(LoginErrorMessage.SubmitFailed);
       });
   };
 

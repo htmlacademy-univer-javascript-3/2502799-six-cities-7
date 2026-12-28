@@ -12,8 +12,10 @@ type CardInteractionState = {
   isHovered: boolean;
 };
 
-const MAX_TILT_DEGREE = 8;
-const PERSPECTIVE_PX = 1000;
+const CardTiltConfig = {
+  MaxDegree: 8,
+  PerspectivePx: 1000,
+} as const;
 
 const INITIAL_INTERACTION_STATE: CardInteractionState = {
   mouseX: 0,
@@ -68,8 +70,8 @@ function NotFound() {
       const centerX = rect.width / 2;
       const centerY = rect.height / 2;
 
-      const calculatedRotateY = ((relativeX - centerX) / centerX) * MAX_TILT_DEGREE;
-      const calculatedRotateX = -((relativeY - centerY) / centerY) * MAX_TILT_DEGREE;
+      const calculatedRotateY = ((relativeX - centerX) / centerX) * CardTiltConfig.MaxDegree;
+      const calculatedRotateX = -((relativeY - centerY) / centerY) * CardTiltConfig.MaxDegree;
 
       setInteraction({
         mouseX: relativeX,
@@ -107,7 +109,7 @@ function NotFound() {
             onMouseMove={handleCardMouseMove}
             onMouseLeave={handleCardMouseLeave}
             style={{
-              transform: `perspective(${PERSPECTIVE_PX}px) rotateX(${interaction.rotateX}deg) rotateY(${interaction.rotateY}deg) translateZ(0)`,
+              transform: `perspective(${CardTiltConfig.PerspectivePx}px) rotateX(${interaction.rotateX}deg) rotateY(${interaction.rotateY}deg) translateZ(0)`,
             }}
           >
             <div

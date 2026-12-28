@@ -3,9 +3,9 @@ import {Action} from '@reduxjs/toolkit';
 import {render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {MemoryRouter, Route, Routes} from 'react-router-dom';
-import {AppRoute, AuthorizationStatus, NameSpace} from '../const.ts';
-import {makeFakeStore, makeFakeUser} from '../test-utils/mocks.ts';
-import {State} from '../types/state.ts';
+import {AppRoute, AuthorizationStatus, NameSpace} from '../../const.ts';
+import {makeFakeStore, makeFakeUser} from '../../test-utils/mocks.ts';
+import {State} from '../../types/state.ts';
 import PrivateRoute from './private-route.tsx';
 
 describe('Component: PrivateRoute', () => {

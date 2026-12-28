@@ -2,14 +2,18 @@ import {useEffect, useState, MutableRefObject, useRef} from 'react';
 import {Map, TileLayer} from 'leaflet';
 import {City} from '../types/offer.ts';
 
-const TILE_LAYER_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-const TILE_LAYER_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const TileLayerConfig = {
+  Url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  Attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+} as const;
 
 function useMap(mapRef: MutableRefObject<HTMLElement | null>, city: City): Map | null {
   const [map, setMap] = useState<Map | null>(null);
   const isRenderedRef = useRef<boolean>(false);
 
   useEffect(() => {
+    let isMounted = true;
+
     if (mapRef.current !== null && !isRenderedRef.current) {
       const instance = new Map(mapRef.current, {
         center: {
@@ -19,15 +23,21 @@ function useMap(mapRef: MutableRefObject<HTMLElement | null>, city: City): Map |
         zoom: city.location.zoom,
       });
 
-      const layer = new TileLayer(TILE_LAYER_URL, {
-        attribution: TILE_LAYER_ATTRIBUTION,
+      const layer = new TileLayer(TileLayerConfig.Url, {
+        attribution: TileLayerConfig.Attribution,
       });
 
       instance.addLayer(layer);
 
-      setMap(instance);
+      if (isMounted) {
+        setMap(instance);
+      }
       isRenderedRef.current = true;
     }
+
+    return () => {
+      isMounted = false;
+    };
   }, [mapRef, city]);
 
   return map;

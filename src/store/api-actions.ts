@@ -7,7 +7,7 @@ import {NewReview, Review, Reviews} from '../types/review.ts';
 import {APIRoute} from '../const.ts';
 import {dropToken, saveToken} from '../services/token.ts';
 
-export type OfferPageData = {
+type OfferPageData = {
   offer: Offer;
   nearbyOffers: Offers;
   reviews: Reviews;

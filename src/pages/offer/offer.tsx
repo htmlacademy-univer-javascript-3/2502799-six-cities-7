@@ -1,6 +1,6 @@
 import {useEffect, useMemo} from 'react';
 import {useNavigate, useParams} from 'react-router-dom';
-import {AppRoute, AuthorizationStatus, FavoriteStatus} from '../../const.ts';
+import {AppRoute, AuthorizationStatus, FavoriteStatus, OfferLimit} from '../../const.ts';
 import {useAppDispatch, useAppSelector} from '../../hooks/index.ts';
 import {resetOfferData} from '../../store/offer-data/offer-data.ts';
 import {fetchOfferDataAction, toggleFavoriteStatusAction} from '../../store/api-actions.ts';
@@ -21,8 +21,6 @@ import Map from '../../components/map/map.tsx';
 import Spinner from '../../components/spinner/spinner.tsx';
 import NotFound from '../not-found/not-found.tsx';
 import {capitalizeFirstLetter, getRatingWidth} from '../../utils.ts';
-
-const MAX_OFFER_IMAGES_COUNT = 6;
 
 function Offer(): JSX.Element {
   const {id} = useParams<{id: string}>();
@@ -45,6 +43,8 @@ function Offer(): JSX.Element {
   );
 
   useEffect(() => {
+    window.scrollTo(0, 0);
+
     if (id) {
       dispatch(fetchOfferDataAction(id));
     }
@@ -63,7 +63,7 @@ function Offer(): JSX.Element {
   }
 
   const ratingPercentage = getRatingWidth(currentOffer.rating);
-  const images = (currentOffer.images ?? [currentOffer.previewImage]).slice(0, MAX_OFFER_IMAGES_COUNT);
+  const images = (currentOffer.images ?? [currentOffer.previewImage]).slice(0, OfferLimit.Images);
   const goods = currentOffer.goods ?? [];
 
   const handleBookmarkClick = () => {

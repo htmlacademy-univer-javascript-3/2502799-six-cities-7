@@ -1,21 +1,21 @@
 import {useCallback} from 'react';
 import {Route, Routes} from 'react-router-dom';
-import Main from './pages/main/main.tsx';
-import Favorites from './pages/favorites/favorites.tsx';
-import NotFound from './pages/not-found/not-found.tsx';
-import PrivateRoute from './components/private-route.tsx';
-import Spinner from './components/spinner/spinner.tsx';
-import ErrorMessage from './components/error-message/error-message.tsx';
-import {AppRoute, AuthorizationStatus} from './const.ts';
-import Login from './pages/login/login.tsx';
-import Offer from './pages/offer/offer.tsx';
-import {useAppDispatch, useAppSelector} from './hooks/index.ts';
-import {fetchOffersAction} from './store/api-actions.ts';
+import Main from '../../pages/main/main.tsx';
+import Favorites from '../../pages/favorites/favorites.tsx';
+import NotFound from '../../pages/not-found/not-found.tsx';
+import Login from '../../pages/login/login.tsx';
+import Offer from '../../pages/offer/offer.tsx';
+import PrivateRoute from '../private-route/private-route.tsx';
+import Spinner from '../spinner/spinner.tsx';
+import ErrorMessage from '../error-message/error-message.tsx';
+import {AppRoute, AuthorizationStatus} from '../../const.ts';
+import {useAppDispatch, useAppSelector} from '../../hooks/index.ts';
+import {fetchOffersAction} from '../../store/api-actions.ts';
 import {
   getOffersDataLoadingStatus,
   getOffersErrorStatus,
-} from './store/offers-data/selectors.ts';
-import {getAuthorizationStatus} from './store/user-process/selectors.ts';
+} from '../../store/offers-data/selectors.ts';
+import {getAuthorizationStatus} from '../../store/user-process/selectors.ts';
 
 function App(): JSX.Element {
   const dispatch = useAppDispatch();

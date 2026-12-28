@@ -6,17 +6,17 @@ import MockAdapter from 'axios-mock-adapter';
 import {Provider} from 'react-redux';
 import {MemoryRouter} from 'react-router-dom';
 import thunk from 'redux-thunk';
-import App from './App.tsx';
-import {APIRoute, AppRoute, AuthorizationStatus, DEFAULT_CITY, NameSpace} from './const.ts';
-import {createAPI} from './services/api.ts';
-import {fetchOffersAction} from './store/api-actions.ts';
+import {APIRoute, AppRoute, AuthorizationStatus, DEFAULT_CITY, NameSpace} from '../../const.ts';
+import {createAPI} from '../../services/api.ts';
+import {fetchOffersAction} from '../../store/api-actions.ts';
 import {
   AppThunkDispatch,
   extractActionsTypes,
   makeFakeStore,
   makeFakeUser,
-} from './test-utils/mocks.ts';
-import {State} from './types/state.ts';
+} from '../../test-utils/mocks.ts';
+import {State} from '../../types/state.ts';
+import App from './app.tsx';
 
 describe('Application Routing', () => {
   const axios = createAPI();

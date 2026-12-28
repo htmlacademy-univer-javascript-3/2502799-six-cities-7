@@ -5,7 +5,7 @@ import {State} from '../../types/state.ts';
 
 export const getCity = (state: State): CityName => state[NameSpace.Offers].city;
 
-export const getOffers = (state: State): Offers => state[NameSpace.Offers].offers;
+const getOffers = (state: State): Offers => state[NameSpace.Offers].offers;
 
 export const getOffersDataLoadingStatus = (state: State): boolean =>
   state[NameSpace.Offers].isOffersDataLoading;

@@ -56,3 +56,9 @@ export const FavoriteStatus = {
   Add: 1,
   Remove: 0,
 } as const;
+
+export const OfferLimit = {
+  NearbyPlaces: 3,
+  Reviews: 10,
+  Images: 6,
+} as const;

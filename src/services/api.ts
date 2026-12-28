@@ -1,13 +1,15 @@
 import axios, {AxiosInstance, InternalAxiosRequestConfig} from 'axios';
 import {getToken} from './token.ts';
 
-const BACKEND_URL = 'https://14.design.htmlacademy.pro/six-cities';
-const REQUEST_TIMEOUT = 5000;
+const ApiConfig = {
+  BaseUrl: 'https://14.design.htmlacademy.pro/six-cities',
+  Timeout: 5000,
+} as const;
 
 export const createAPI = (): AxiosInstance => {
   const api = axios.create({
-    baseURL: BACKEND_URL,
-    timeout: REQUEST_TIMEOUT,
+    baseURL: ApiConfig.BaseUrl,
+    timeout: ApiConfig.Timeout,
   });
 
   api.interceptors.request.use(
@@ -15,7 +17,7 @@ export const createAPI = (): AxiosInstance => {
       const token = getToken();
 
       if (token && config.headers) {
-        config.headers['x-token'] = token;
+        config.headers['X-Token'] = token;
       }
 
       return config;
