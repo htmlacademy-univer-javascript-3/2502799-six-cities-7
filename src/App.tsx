@@ -1,4 +1,4 @@
-import {BrowserRouter, Route, Routes} from 'react-router-dom';
+import {Route, Routes} from 'react-router-dom';
 import Main from './pages/main/main.tsx';
 import Favorites from './pages/favorites/favorites.tsx';
 import NotFound from './pages/not-found/not-found.tsx';
@@ -20,34 +20,32 @@ function App(): JSX.Element {
   }
 
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route
-          path={AppRoute.Main}
-          element={<Main />}
-        />
-        <Route
-          path={AppRoute.Favorites}
-          element={
-            <PrivateRoute>
-              <Favorites />
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path={AppRoute.Offer}
-          element={<Offer />}
-        />
-        <Route
-          path={AppRoute.Login}
-          element={<Login />}
-        />
-        <Route
-          path={AppRoute.NotFound}
-          element={<NotFound />}
-        />
-      </Routes>
-    </BrowserRouter>
+    <Routes>
+      <Route
+        path={AppRoute.Main}
+        element={<Main />}
+      />
+      <Route
+        path={AppRoute.Favorites}
+        element={
+          <PrivateRoute>
+            <Favorites />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path={AppRoute.Offer}
+        element={<Offer />}
+      />
+      <Route
+        path={AppRoute.Login}
+        element={<Login />}
+      />
+      <Route
+        path={AppRoute.NotFound}
+        element={<NotFound />}
+      />
+    </Routes>
   );
 }
 
