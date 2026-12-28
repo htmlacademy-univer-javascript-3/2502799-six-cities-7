@@ -67,6 +67,25 @@ describe('Component: ReviewForm', () => {
     expect(textarea).toHaveValue('');
   });
 
+  it('should show error message and keep form data when submit fails', async () => {
+    mockAxiosAdapter.onPost(`${APIRoute.Comments}/offer-1`).reply(400);
+    const store = mockStoreCreator(makeFakeStore());
+
+    render(
+      <Provider store={store}>
+        <ReviewForm offerId="offer-1" />
+      </Provider>
+    );
+
+    const textarea = screen.getByRole('textbox');
+    await userEvent.click(screen.getByTitle('good'));
+    await userEvent.type(textarea, VALID_REVIEW_TEXT);
+    await userEvent.click(screen.getByRole('button', {name: 'Submit'}));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Failed to submit review. Please try again.');
+    expect(textarea).toHaveValue(VALID_REVIEW_TEXT);
+  });
+
   it('should disable form controls while review is posting', () => {
     const store = mockStoreCreator(
       makeFakeStore({

@@ -1,6 +1,7 @@
 import {configureMockStore} from '@jedmao/redux-mock-store';
 import {Action} from '@reduxjs/toolkit';
 import {render, screen} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
 import {Provider} from 'react-redux';
 import {MemoryRouter} from 'react-router-dom';
@@ -8,7 +9,13 @@ import thunk from 'redux-thunk';
 import App from './App.tsx';
 import {APIRoute, AppRoute, AuthorizationStatus, DEFAULT_CITY, NameSpace} from './const.ts';
 import {createAPI} from './services/api.ts';
-import {AppThunkDispatch, makeFakeStore, makeFakeUser} from './test-utils/mocks.ts';
+import {fetchOffersAction} from './store/api-actions.ts';
+import {
+  AppThunkDispatch,
+  extractActionsTypes,
+  makeFakeStore,
+  makeFakeUser,
+} from './test-utils/mocks.ts';
 import {State} from './types/state.ts';
 
 describe('Application Routing', () => {
@@ -53,12 +60,39 @@ describe('Application Routing', () => {
         city: DEFAULT_CITY,
         offers: [],
         isOffersDataLoading: true,
+        hasError: false,
       },
     });
 
     renderWithRouter(AppRoute.Main, state);
 
     expect(screen.getByText('Loading offers...')).toBeInTheDocument();
+  });
+
+  it('should render ErrorMessage when offers failed to load and retry on click', async () => {
+    mockAxiosAdapter.onGet(APIRoute.Offers).reply(200, []);
+    const state = makeFakeStore({
+      [NameSpace.Offers]: {
+        city: DEFAULT_CITY,
+        offers: [],
+        isOffersDataLoading: false,
+        hasError: true,
+      },
+    });
+    const store = mockStoreCreator(state);
+
+    render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={[AppRoute.Main]}>
+          <App />
+        </MemoryRouter>
+      </Provider>
+    );
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', {name: 'Try again'}));
+
+    expect(extractActionsTypes(store.getActions())).toContain(fetchOffersAction.pending.type);
   });
 
   it('should render Main page when user navigates to "/"', () => {

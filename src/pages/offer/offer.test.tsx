@@ -174,4 +174,33 @@ describe('Page: Offer', () => {
 
     expect(screen.getByText('Login Page')).toBeInTheDocument();
   });
+
+  it('should display singular labels and total reviews count when reviews exceed 10', () => {
+    const singleBedroomOffer = makeFakeOffer({
+      id: 'offer-1',
+      type: 'room',
+      bedrooms: 1,
+      maxAdults: 1,
+    });
+    const twelveReviews = Array.from({length: 12}, () => makeFakeReview());
+
+    renderOfferPage(
+      makeFakeStore({
+        [NameSpace.Offer]: {
+          currentOffer: singleBedroomOffer,
+          nearbyOffers: [],
+          reviews: twelveReviews,
+          isOfferDataLoading: false,
+          isOfferNotFound: false,
+          isReviewPosting: false,
+        },
+      })
+    );
+
+    expect(screen.getByText('Room')).toBeInTheDocument();
+    expect(screen.getByText('1 Bedroom')).toBeInTheDocument();
+    expect(screen.getByText('Max 1 adult')).toBeInTheDocument();
+    expect(screen.getByText('12')).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem').filter((item) => item.classList.contains('reviews__item'))).toHaveLength(10);
+  });
 });

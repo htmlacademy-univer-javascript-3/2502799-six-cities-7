@@ -71,6 +71,7 @@ export const makeFakeStore = (initialState: Partial<State> = {}): State => ({
     city: DEFAULT_CITY,
     offers: [],
     isOffersDataLoading: false,
+    hasError: false,
   },
   [NameSpace.Offer]: {
     currentOffer: null,

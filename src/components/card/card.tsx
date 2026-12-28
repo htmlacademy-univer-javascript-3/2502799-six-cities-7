@@ -5,7 +5,7 @@ import {useAppDispatch, useAppSelector} from '../../hooks/index.ts';
 import {toggleFavoriteStatusAction} from '../../store/api-actions.ts';
 import {getAuthorizationStatus} from '../../store/user-process/selectors.ts';
 import {Offer} from '../../types/offer.ts';
-import {getRatingWidth} from '../../utils.ts';
+import {capitalizeFirstLetter, getRatingWidth} from '../../utils.ts';
 
 type CardVariant = 'cities' | 'favorites' | 'near-places';
 
@@ -106,7 +106,7 @@ function CardComponent({offer, variant = 'cities', onCardMouseEnter, onCardMouse
         <h2 className="place-card__name">
           <Link to={offerUrl}>{title}</Link>
         </h2>
-        <p className="place-card__type">{type}</p>
+        <p className="place-card__type">{capitalizeFirstLetter(type)}</p>
       </div>
     </article>
   );

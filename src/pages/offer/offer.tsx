@@ -9,6 +9,7 @@ import {
   getLimitedNearbyOffers,
   getOfferDataLoadingStatus,
   getOfferNotFoundStatus,
+  getReviews,
   getSortedReviews,
 } from '../../store/offer-data/selectors.ts';
 import {getAuthorizationStatus} from '../../store/user-process/selectors.ts';
@@ -19,7 +20,7 @@ import OffersList from '../../components/offers-list/offers-list.tsx';
 import Map from '../../components/map/map.tsx';
 import Spinner from '../../components/spinner/spinner.tsx';
 import NotFound from '../not-found/not-found.tsx';
-import {getRatingWidth} from '../../utils.ts';
+import {capitalizeFirstLetter, getRatingWidth} from '../../utils.ts';
 
 const MAX_OFFER_IMAGES_COUNT = 6;
 
@@ -30,6 +31,7 @@ function Offer(): JSX.Element {
 
   const currentOffer = useAppSelector(getCurrentOffer);
   const nearOffers = useAppSelector(getLimitedNearbyOffers);
+  const allReviews = useAppSelector(getReviews);
   const sortedReviews = useAppSelector(getSortedReviews);
   const isOfferDataLoading = useAppSelector(getOfferDataLoadingStatus);
   const isOfferNotFound = useAppSelector(getOfferNotFoundStatus);
@@ -125,12 +127,18 @@ function Offer(): JSX.Element {
                 <span className="offer__rating-value rating__value">{currentOffer.rating}</span>
               </div>
               <ul className="offer__features">
-                <li className="offer__feature offer__feature--entire">{currentOffer.type}</li>
+                <li className="offer__feature offer__feature--entire">
+                  {capitalizeFirstLetter(currentOffer.type)}
+                </li>
                 {currentOffer.bedrooms !== undefined && (
-                  <li className="offer__feature offer__feature--bedrooms">{currentOffer.bedrooms} Bedrooms</li>
+                  <li className="offer__feature offer__feature--bedrooms">
+                    {currentOffer.bedrooms} {currentOffer.bedrooms === 1 ? 'Bedroom' : 'Bedrooms'}
+                  </li>
                 )}
                 {currentOffer.maxAdults !== undefined && (
-                  <li className="offer__feature offer__feature--adults">Max {currentOffer.maxAdults} adults</li>
+                  <li className="offer__feature offer__feature--adults">
+                    Max {currentOffer.maxAdults} {currentOffer.maxAdults === 1 ? 'adult' : 'adults'}
+                  </li>
                 )}
               </ul>
               <div className="offer__price">
@@ -177,7 +185,7 @@ function Offer(): JSX.Element {
                 </div>
               )}
               <section className="offer__reviews reviews">
-                <ReviewsList reviews={sortedReviews} />
+                <ReviewsList reviews={sortedReviews} totalCount={allReviews.length} />
                 {isAuthorized && <ReviewForm offerId={currentOffer.id} />}
               </section>
             </div>

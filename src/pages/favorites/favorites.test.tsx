@@ -1,12 +1,14 @@
 import {configureMockStore} from '@jedmao/redux-mock-store';
 import {Action} from '@reduxjs/toolkit';
 import {render, screen} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
 import {Provider} from 'react-redux';
 import {MemoryRouter} from 'react-router-dom';
 import thunk from 'redux-thunk';
 import {APIRoute, AuthorizationStatus, NameSpace} from '../../const.ts';
 import {createAPI} from '../../services/api.ts';
+import {changeCity} from '../../store/offers-data/offers-data.ts';
 import {AppThunkDispatch, makeFakeOffer, makeFakeStore, makeFakeUser} from '../../test-utils/mocks.ts';
 import {State} from '../../types/state.ts';
 import Favorites from './favorites.tsx';
@@ -68,7 +70,7 @@ describe('Page: Favorites', () => {
     expect(screen.getByText('Nothing yet saved.')).toBeInTheDocument();
   });
 
-  it('should render grouped favorite offers when list is not empty', () => {
+  it('should render grouped favorite offers and dispatch changeCity on city click', async () => {
     const favoriteOffer = makeFakeOffer({
       isFavorite: true,
       city: {
@@ -101,5 +103,8 @@ describe('Page: Favorites', () => {
     expect(screen.getByText('Saved listing')).toBeInTheDocument();
     expect(screen.getByText('Amsterdam')).toBeInTheDocument();
     expect(screen.getByText(favoriteOffer.title)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByText('Amsterdam'));
+    expect(store.getActions()).toContainEqual(changeCity('Amsterdam'));
   });
 });

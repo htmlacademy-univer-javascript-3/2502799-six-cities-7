@@ -1,5 +1,5 @@
-import {RATING_STARS_TOTAL, SortType} from './const.ts';
-import {Offers, SortOption} from './types/offer.ts';
+import {CITIES, RATING_STARS_TOTAL, SortType} from './const.ts';
+import {CityName, Offers, SortOption} from './types/offer.ts';
 
 export function getRatingWidth(rating: number): string {
   return `${(Math.round(rating) / RATING_STARS_TOTAL) * 100}%`;
@@ -12,6 +12,15 @@ export function formatReviewDate(dateString: string): string {
 
 export function formatDateTime(dateString: string): string {
   return dateString.slice(0, 10);
+}
+
+export function capitalizeFirstLetter(value: string): string {
+  return value ? value[0].toUpperCase() + value.slice(1) : value;
+}
+
+export function getRandomCity(): CityName {
+  const randomIndex = Math.floor(Math.random() * CITIES.length);
+  return CITIES[randomIndex];
 }
 
 export function sortOffers(offers: Offers, sortType: SortOption): Offers {

@@ -43,7 +43,7 @@ describe('Component: Card', () => {
 
     expect(screen.getByText(fakeOffer.title)).toBeInTheDocument();
     expect(screen.getByText(`€${fakeOffer.price}`)).toBeInTheDocument();
-    expect(screen.getByText(fakeOffer.type)).toBeInTheDocument();
+    expect(screen.getByText('Apartment')).toBeInTheDocument();
     expect(screen.getByText('Premium')).toBeInTheDocument();
   });
 

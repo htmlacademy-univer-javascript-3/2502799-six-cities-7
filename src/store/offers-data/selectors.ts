@@ -10,6 +10,9 @@ export const getOffers = (state: State): Offers => state[NameSpace.Offers].offer
 export const getOffersDataLoadingStatus = (state: State): boolean =>
   state[NameSpace.Offers].isOffersDataLoading;
 
+export const getOffersErrorStatus = (state: State): boolean =>
+  state[NameSpace.Offers].hasError;
+
 export const getOffersByCity = createSelector(
   [getOffers, getCity],
   (offers, city) => offers.filter((offer) => offer.city.name === city)

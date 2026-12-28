@@ -14,4 +14,12 @@ describe('Component: ReviewsList', () => {
       expect(screen.getByText(review.comment)).toBeInTheDocument();
     });
   });
+
+  it('should display totalCount when provided', () => {
+    const fakeReviews = [makeFakeReview()];
+
+    render(<ReviewsList reviews={fakeReviews} totalCount={14} />);
+
+    expect(screen.getByText('14')).toBeInTheDocument();
+  });
 });
