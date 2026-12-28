@@ -2,11 +2,13 @@ import {useEffect, useMemo} from 'react';
 import {Link} from 'react-router-dom';
 import {AppRoute} from '../../const.ts';
 import {useAppDispatch, useAppSelector} from '../../hooks/index.ts';
+import {changeCity} from '../../store/offers-data/offers-data.ts';
 import {fetchFavoriteOffersAction} from '../../store/api-actions.ts';
 import {
   getFavoriteOffers,
   getFavoritesDataLoadingStatus,
 } from '../../store/favorites-data/selectors.ts';
+import {CityName} from '../../types/offer.ts';
 import Header from '../../components/header/header.tsx';
 import Card from '../../components/card/card.tsx';
 import Spinner from '../../components/spinner/spinner.tsx';
@@ -30,6 +32,10 @@ function Favorites(): JSX.Element {
   }
 
   const isEmpty = favoriteOffers.length === 0;
+
+  const handleCityClick = (cityName: CityName) => () => {
+    dispatch(changeCity(cityName));
+  };
 
   return (
     <div className={`page ${isEmpty ? 'page--favorites-empty' : ''}`}>
@@ -58,7 +64,11 @@ function Favorites(): JSX.Element {
                     <li key={cityName} className="favorites__locations-items">
                       <div className="favorites__locations locations locations--current">
                         <div className="locations__item">
-                          <Link className="locations__item-link" to={AppRoute.Main}>
+                          <Link
+                            className="locations__item-link"
+                            to={AppRoute.Main}
+                            onClick={handleCityClick(cityName)}
+                          >
                             <span>{cityName}</span>
                           </Link>
                         </div>
@@ -81,7 +91,7 @@ function Favorites(): JSX.Element {
         </div>
       </main>
 
-      <footer className="footer container">
+      <footer className={`footer${isEmpty ? '' : ' container'}`}>
         <Link className="footer__logo-link" to={AppRoute.Main}>
           <img className="footer__logo" src="img/logo.svg" alt="6 cities logo" width="64" height="33"/>
         </Link>

@@ -16,7 +16,7 @@ export type AppThunkDispatch = ThunkDispatch<
 export const extractActionsTypes = (actions: Action<string>[]): string[] =>
   actions.map(({type}) => type);
 
-export const makeFakeCityName = (): CityName =>
+const makeFakeCityName = (): CityName =>
   CITIES[datatype.number({min: 0, max: CITIES.length - 1})];
 
 export const makeFakeOffer = (overrides: Partial<Offer> = {}): Offer => ({
@@ -71,6 +71,7 @@ export const makeFakeStore = (initialState: Partial<State> = {}): State => ({
     city: DEFAULT_CITY,
     offers: [],
     isOffersDataLoading: false,
+    hasError: false,
   },
   [NameSpace.Offer]: {
     currentOffer: null,

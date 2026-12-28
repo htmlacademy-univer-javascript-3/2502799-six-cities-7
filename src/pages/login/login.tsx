@@ -1,10 +1,19 @@
-import {ChangeEvent, FormEvent, useState} from 'react';
+import {ChangeEvent, FormEvent, useMemo, useState} from 'react';
 import {Link, Navigate} from 'react-router-dom';
 import {AppRoute, AuthorizationStatus} from '../../const.ts';
 import {useAppDispatch, useAppSelector} from '../../hooks/index.ts';
+import {changeCity} from '../../store/offers-data/offers-data.ts';
 import {loginAction} from '../../store/api-actions.ts';
 import {getAuthorizationStatus} from '../../store/user-process/selectors.ts';
+import {getRandomCity} from '../../utils.ts';
 import Header from '../../components/header/header.tsx';
+
+const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).+$/;
+
+const LoginErrorMessage = {
+  InvalidPassword: 'Password must contain at least one letter and one digit.',
+  SubmitFailed: 'Failed to sign in. Please check your email and password.',
+} as const;
 
 function Login(): JSX.Element {
   const dispatch = useAppDispatch();
@@ -12,25 +21,42 @@ function Login(): JSX.Element {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const randomCity = useMemo(() => getRandomCity(), []);
 
   if (authorizationStatus === AuthorizationStatus.Auth) {
     return <Navigate to={AppRoute.Main} />;
   }
 
   const handleEmailChange = (evt: ChangeEvent<HTMLInputElement>) => {
+    setErrorMessage(null);
     setEmail(evt.target.value);
   };
 
   const handlePasswordChange = (evt: ChangeEvent<HTMLInputElement>) => {
+    setErrorMessage(null);
     setPassword(evt.target.value);
   };
 
   const handleFormSubmit = (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
 
-    if (email.trim() !== '' && password.trim() !== '') {
-      dispatch(loginAction({email, password}));
+    if (email.trim() === '' || password.trim() === '' || !PASSWORD_REGEX.test(password)) {
+      setErrorMessage(LoginErrorMessage.InvalidPassword);
+      return;
     }
+
+    setErrorMessage(null);
+    dispatch(loginAction({email, password}))
+      .unwrap()
+      .catch(() => {
+        setErrorMessage(LoginErrorMessage.SubmitFailed);
+      });
+  };
+
+  const handleCityClick = () => {
+    dispatch(changeCity(randomCity));
   };
 
   return (
@@ -73,6 +99,11 @@ function Login(): JSX.Element {
                   required
                 />
               </div>
+              {errorMessage && (
+                <p role="alert">
+                  {errorMessage}
+                </p>
+              )}
               <button
                 className="login__submit form__submit button"
                 type="submit"
@@ -83,8 +114,12 @@ function Login(): JSX.Element {
           </section>
           <section className="locations locations--login locations--current">
             <div className="locations__item">
-              <Link className="locations__item-link" to={AppRoute.Main}>
-                <span>Amsterdam</span>
+              <Link
+                className="locations__item-link"
+                to={AppRoute.Main}
+                onClick={handleCityClick}
+              >
+                <span>{randomCity}</span>
               </Link>
             </div>
           </section>

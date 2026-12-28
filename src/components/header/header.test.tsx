@@ -69,6 +69,7 @@ describe('Component: Header', () => {
     );
 
     expect(screen.getByText(fakeUser.email)).toBeInTheDocument();
+    expect(screen.getByAltText(fakeUser.name)).toBeInTheDocument();
     expect(screen.getByText(String(fakeFavorites.length))).toBeInTheDocument();
     expect(screen.getByText('Sign out')).toBeInTheDocument();
   });

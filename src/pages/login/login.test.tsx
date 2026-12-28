@@ -9,6 +9,7 @@ import thunk from 'redux-thunk';
 import {APIRoute} from '../../const.ts';
 import {createAPI} from '../../services/api.ts';
 import {loginAction} from '../../store/api-actions.ts';
+import {changeCity} from '../../store/offers-data/offers-data.ts';
 import {
   AppThunkDispatch,
   extractActionsTypes,
@@ -71,7 +72,7 @@ describe('Page: Login', () => {
     expect(extractActionsTypes(store.getActions())).toContain(loginAction.pending.type);
   });
 
-  it('should not dispatch loginAction when password contains only spaces', async () => {
+  it('should show error and not dispatch loginAction when password is invalid', async () => {
     const store = mockStoreCreator(makeFakeStore());
 
     render(
@@ -83,9 +84,32 @@ describe('Page: Login', () => {
     );
 
     await userEvent.type(screen.getByPlaceholderText('Email'), 'test@mail.com');
-    await userEvent.type(screen.getByPlaceholderText('Password'), '   ');
+    await userEvent.type(screen.getByPlaceholderText('Password'), 'onlyletters');
     await userEvent.click(screen.getByRole('button', {name: 'Sign in'}));
 
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Password must contain at least one letter and one digit.'
+    );
     expect(extractActionsTypes(store.getActions())).not.toContain(loginAction.pending.type);
+  });
+
+  it('should dispatch changeCity when clicking random city link', async () => {
+    const store = mockStoreCreator(makeFakeStore());
+
+    const {container} = render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <Login />
+        </MemoryRouter>
+      </Provider>
+    );
+
+    const cityLink = container.querySelector('.locations__item-link') as HTMLAnchorElement;
+    const cityName = cityLink.textContent;
+
+    await userEvent.click(cityLink);
+
+    const actions = store.getActions();
+    expect(actions).toContainEqual(changeCity(cityName as Parameters<typeof changeCity>[0]));
   });
 });

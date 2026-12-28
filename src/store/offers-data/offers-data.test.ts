@@ -13,10 +13,12 @@ describe('OffersData Slice', () => {
     city: CityName;
     offers: Offers;
     isOffersDataLoading: boolean;
+    hasError: boolean;
   } = {
     city: DEFAULT_CITY,
     offers: [],
     isOffersDataLoading: false,
+    hasError: false,
   };
 
   it('should return initial state with empty action', () => {
@@ -39,33 +41,36 @@ describe('OffersData Slice', () => {
     expect(result.city).toBe('Amsterdam');
   });
 
-  it('should set "isOffersDataLoading" to "true" with "fetchOffersAction.pending"', () => {
+  it('should set "isOffersDataLoading" to "true" and clear "hasError" with "fetchOffersAction.pending"', () => {
     const result = offersData.reducer(
-      initialState,
+      {...initialState, hasError: true},
       fetchOffersAction.pending('', undefined)
     );
 
     expect(result.isOffersDataLoading).toBe(true);
+    expect(result.hasError).toBe(false);
   });
 
   it('should fill offers and set "isOffersDataLoading" to "false" with "fetchOffersAction.fulfilled"', () => {
     const fakeOffers = [makeFakeOffer(), makeFakeOffer()];
     const result = offersData.reducer(
-      {...initialState, isOffersDataLoading: true},
+      {...initialState, isOffersDataLoading: true, hasError: true},
       fetchOffersAction.fulfilled(fakeOffers, '', undefined)
     );
 
     expect(result.offers).toEqual(fakeOffers);
     expect(result.isOffersDataLoading).toBe(false);
+    expect(result.hasError).toBe(false);
   });
 
-  it('should set "isOffersDataLoading" to "false" with "fetchOffersAction.rejected"', () => {
+  it('should set "isOffersDataLoading" to "false" and "hasError" to "true" with "fetchOffersAction.rejected"', () => {
     const result = offersData.reducer(
       {...initialState, isOffersDataLoading: true},
       fetchOffersAction.rejected(null, '', undefined)
     );
 
     expect(result.isOffersDataLoading).toBe(false);
+    expect(result.hasError).toBe(true);
   });
 
   it('should update favorite status for matching offer with "toggleFavoriteStatusAction.fulfilled"', () => {

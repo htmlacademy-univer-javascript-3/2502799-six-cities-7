@@ -13,6 +13,8 @@ type ReviewFormData = {
   review: string;
 };
 
+const SUBMIT_ERROR_MESSAGE = 'Failed to submit review. Please try again.';
+
 const RATING_TITLES: Record<number, string> = {
   5: 'perfect',
   4: 'good',
@@ -31,6 +33,7 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
     rating: 0,
     review: '',
   });
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const isSubmitDisabled =
     isReviewPosting ||
@@ -39,6 +42,7 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
     formData.review.length > ReviewLength.Max;
 
   const handleRatingChange = (evt: ChangeEvent<HTMLInputElement>) => {
+    setSubmitError(null);
     setFormData((previousState) => ({
       ...previousState,
       rating: Number(evt.target.value),
@@ -46,6 +50,7 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
   };
 
   const handleReviewChange = (evt: ChangeEvent<HTMLTextAreaElement>) => {
+    setSubmitError(null);
     setFormData((previousState) => ({
       ...previousState,
       review: evt.target.value,
@@ -59,6 +64,7 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
       return;
     }
 
+    setSubmitError(null);
     dispatch(
       postReviewAction({
         offerId,
@@ -70,7 +76,9 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
       .then(() => {
         setFormData({rating: 0, review: ''});
       })
-      .catch(() => undefined);
+      .catch(() => {
+        setSubmitError(SUBMIT_ERROR_MESSAGE);
+      });
   };
 
   return (
@@ -119,10 +127,14 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
         name="review"
         placeholder="Tell how was your stay, what you like and what can be improved"
         value={formData.review}
-        maxLength={ReviewLength.Max}
         disabled={isReviewPosting}
         onChange={handleReviewChange}
       />
+      {submitError && (
+        <p className="reviews__help" role="alert">
+          {submitError}
+        </p>
+      )}
       <div className="reviews__button-wrapper">
         <p className="reviews__help">
           To submit review please make sure to set <span className="reviews__star">rating</span> and describe your stay with at least <b className="reviews__text-amount">{ReviewLength.Min} characters</b>.

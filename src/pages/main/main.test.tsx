@@ -49,6 +49,7 @@ describe('Page: Main', () => {
           city: 'Paris',
           offers: [firstOffer, secondOffer],
           isOffersDataLoading: false,
+          hasError: false,
         },
       })
     );

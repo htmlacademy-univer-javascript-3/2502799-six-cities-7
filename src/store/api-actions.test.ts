@@ -18,6 +18,8 @@ import {
   fetchFavoriteOffersAction,
   fetchOfferDataAction,
   fetchOffersAction,
+  loginAction,
+  logoutAction,
   postReviewAction,
   toggleFavoriteStatusAction,
 } from './api-actions.ts';
@@ -32,6 +34,10 @@ describe('Async actions', () => {
   beforeEach(() => {
     store = mockStoreCreator(makeFakeStore());
     mockAxiosAdapter.reset();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   describe('fetchOffersAction', () => {
@@ -248,6 +254,56 @@ describe('Async actions', () => {
       expect(extractedTypes).toEqual([
         checkAuthAction.pending.type,
         checkAuthAction.rejected.type,
+      ]);
+    });
+  });
+
+  describe('loginAction', () => {
+    it('should save token and dispatch pending, fetchFavoriteOffers pending, and fulfilled on 200', async () => {
+      const mockUser = makeFakeUser();
+      const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+      mockAxiosAdapter.onPost(APIRoute.Login).reply(200, mockUser);
+      mockAxiosAdapter.onGet(APIRoute.Favorite).reply(200, []);
+
+      await store.dispatch(loginAction({email: mockUser.email, password: 'password1'}));
+
+      const extractedTypes = extractActionsTypes(store.getActions());
+
+      expect(setItemSpy).toHaveBeenCalledTimes(1);
+      expect(setItemSpy).toHaveBeenCalledWith('six-cities-token', mockUser.token);
+      expect(extractedTypes).toContain(loginAction.pending.type);
+      expect(extractedTypes).toContain(fetchFavoriteOffersAction.pending.type);
+      expect(extractedTypes).toContain(loginAction.fulfilled.type);
+    });
+
+    it('should dispatch pending and rejected when server responds 400', async () => {
+      mockAxiosAdapter.onPost(APIRoute.Login).reply(400);
+
+      await store.dispatch(loginAction({email: 'bad@mail.com', password: 'wrong'}));
+
+      const extractedTypes = extractActionsTypes(store.getActions());
+
+      expect(extractedTypes).toEqual([
+        loginAction.pending.type,
+        loginAction.rejected.type,
+      ]);
+    });
+  });
+
+  describe('logoutAction', () => {
+    it('should remove token and dispatch pending and fulfilled when server responds 204', async () => {
+      const removeItemSpy = vi.spyOn(Storage.prototype, 'removeItem');
+      mockAxiosAdapter.onDelete(APIRoute.Logout).reply(204);
+
+      await store.dispatch(logoutAction());
+
+      const extractedTypes = extractActionsTypes(store.getActions());
+
+      expect(removeItemSpy).toHaveBeenCalledTimes(1);
+      expect(removeItemSpy).toHaveBeenCalledWith('six-cities-token');
+      expect(extractedTypes).toEqual([
+        logoutAction.pending.type,
+        logoutAction.fulfilled.type,
       ]);
     });
   });
